@@ -14,8 +14,10 @@
   const tick = () => { const p = Math.min(100, Math.round(got / TOTAL * 100)); fill.style.width = p + '%'; pct.textContent = p + '%'; };
   try {
     const blobs = await Promise.all(Array.from({ length: N }, async (_, i) => {
-      const r = await fetch('parts/orbo-' + i + '.txt');
-      if (!r.ok) throw new Error('parts/orbo-' + i + '.txt ' + r.status);
+      const name = 'orbo-' + i + '.txt';
+      let r = await fetch(name);
+      if (!r.ok) r = await fetch('parts/' + name);
+      if (!r.ok) throw new Error(name + ' 파일을 찾을 수 없음 (' + r.status + ')');
       const rd = r.body.getReader(), chunks = [];
       for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; tick(); }
       return new Blob(chunks);
