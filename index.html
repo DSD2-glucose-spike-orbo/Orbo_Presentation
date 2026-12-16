@@ -22,7 +22,10 @@
       for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; tick(); }
       return new Blob(chunks);
     }));
-    const text = await new Blob(blobs).text();
+    let text = await new Blob(blobs).text();
+    /* 디자인 시스템 캐릭터 장: 3D 캔버스가 모션 탭(걷기·인사…)을 덮지 않게 */
+    const ds = text.indexOf('id="doc-ds"'), hd = ds < 0 ? -1 : text.indexOf('</head>', ds);
+    if (hd > 0) text = text.slice(0, hd) + '<style>.slide .v3d{z-index:0}</style>' + text.slice(hd);
     document.open(); document.write(text); document.close();
   } catch (e) {
     pct.textContent = '불러오기 실패: ' + e.message + ' (새로고침 해 주세요)';
